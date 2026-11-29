@@ -1,0 +1,3 @@
+[submodule "firmware/fsae_daq_node/third_party/oa-tc6-lib"]
+	path = firmware/fsae_daq_node/third_party/oa-tc6-lib
+	url = https://github.com/MicrochipTech/oa-tc6-lib.git

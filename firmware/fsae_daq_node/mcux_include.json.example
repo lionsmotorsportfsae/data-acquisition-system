@@ -1,0 +1,35 @@
+{
+  "version": 7,
+  "cmakeMinimumRequired": {
+    "major": 3
+  },
+  "configurePresets": [
+    {
+      "name": "debug-env",
+      "displayName": "debug-env",
+      "hidden": true,
+      "environment": {
+        "SdkRootDirPath": "<ABSOLUTE PATH TO SDK WORKSPACE, the folder that contains mcuxsdk/>",
+        "ARMGCC_DIR": "$penv{HOME}/.mcuxpressotools/arm-gnu-toolchain-14.2.rel1-darwin-arm64-arm-none-eabi",
+        "MCUX_VENV_PATH": "$penv{HOME}/.mcuxpressotools/.mcux-venv-3.12/bin",
+        "PATH": "$env{MCUX_VENV_PATH}${pathListSep}$penv{PATH}",
+        "POSTPROCESS_UTILITY": "$penv{HOME}/.mcuxpressotools/mcux-fixelf-14.2.3/mcux-fixelf",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      },
+      "cacheVariables": {}
+    },
+    {
+      "name": "release-env",
+      "displayName": "release-env",
+      "hidden": true,
+      "environment": {
+        "SdkRootDirPath": "<ABSOLUTE PATH TO SDK WORKSPACE, the folder that contains mcuxsdk/>",
+        "ARMGCC_DIR": "$penv{HOME}/.mcuxpressotools/arm-gnu-toolchain-14.2.rel1-darwin-arm64-arm-none-eabi",
+        "MCUX_VENV_PATH": "$penv{HOME}/.mcuxpressotools/.mcux-venv-3.12/bin",
+        "PATH": "$env{MCUX_VENV_PATH}${pathListSep}$penv{PATH}"
+      },
+      "cacheVariables": {}
+    }
+  ],
+  "buildPresets": []
+}

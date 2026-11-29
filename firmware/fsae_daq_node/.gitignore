@@ -1,0 +1,23 @@
+# ---------------------------------------------------------------------------
+# fsae_daq_node - files that must NOT be committed
+# ---------------------------------------------------------------------------
+
+# Build output (CMake presets write to <project>/<presetName>)
+/debug/
+/release/
+
+# Machine-specific files written by MCUXpresso for VS Code / Config Tools.
+# They contain absolute paths to a developer's SDK and toolchain.
+# See README.md "Local configuration" for how to create them on a fresh clone.
+/__repo__
+/mcux_include.json
+/.vscode/mcuxpresso-tools.json
+/cfg_tools/
+
+# Device SVD copied from the SDK for the debugger register view (~18 MB)
+/svd/
+
+# Editor / tool backups and OS noise
+*.bak
+*.tmp*
+.DS_Store
