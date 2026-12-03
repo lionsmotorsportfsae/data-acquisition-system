@@ -24,8 +24,48 @@
 #define LAN8651_TASK_STACK_SIZE 1024U
 #define LAN8651_TASK_PRIORITY   (tskIDLE_PRIORITY + 2U)
 
+/* Pulse RESET_N before the ID probe. Ethernet init enables control
+ * protection, which survives an MCU/debugger reset; a hardware reset returns
+ * the LAN8651 to the unprotected state the probe expects. Set to 0 to skip. */
+#ifndef LAN8651_HW_RESET_ON_BOOT
+#define LAN8651_HW_RESET_ON_BOOT 1
+#endif
+#define LAN8651_RESET_LOW_MS     1U
+#define LAN8651_RESET_WAIT_MS    100U
+
 /* Implemented in lan8651_port.c */
-void LAN8651_Probe(void);
+bool LAN8651_Probe(void);
+void LAN8651_RunEthernetTest(void);
+
+#if LAN8651_HW_RESET_ON_BOOT
+/* Hardware reset via RESET_N (GPIO1_3, active low). After reset the LAN8651
+ * sets STATUS0.RESETC, which asserts IRQ_N (GPIO5_7) low. */
+static void LAN8651_HW_Reset(void)
+{
+    TickType_t start;
+
+    GPIO_PinWrite(GPIO1, 3U, 0U);
+    vTaskDelay(pdMS_TO_TICKS(LAN8651_RESET_LOW_MS));
+    GPIO_PinWrite(GPIO1, 3U, 1U);
+
+    start = xTaskGetTickCount();
+    while ((GPIO_PinRead(GPIO5, 7U) != 0U) &&
+           ((xTaskGetTickCount() - start) < pdMS_TO_TICKS(LAN8651_RESET_WAIT_MS)))
+    {
+        vTaskDelay(pdMS_TO_TICKS(1));
+    }
+
+    if (GPIO_PinRead(GPIO5, 7U) == 0U)
+    {
+        PRINTF("LAN8651 hardware reset done\r\n");
+    }
+    else
+    {
+        PRINTF("LAN8651 hardware reset: IRQ_N not asserted after %u ms (continuing)\r\n",
+               (unsigned int)LAN8651_RESET_WAIT_MS);
+    }
+}
+#endif
 
 /* Initialize the LAN8651 SPI interface and control pins. */
 static bool LAN8651_HW_Init(void)
@@ -83,7 +123,15 @@ static void LAN8651_Task(void *parameters)
 
     if (LAN8651_HW_Init())
     {
-        LAN8651_Probe();
+#if LAN8651_HW_RESET_ON_BOOT
+        LAN8651_HW_Reset();
+#endif
+        /* Unprotected ID probe first, then Ethernet init (enables protection).
+         * LAN8651_RunEthernetTest() only returns on failure. */
+        if (LAN8651_Probe())
+        {
+            LAN8651_RunEthernetTest();
+        }
     }
 
     vTaskDelete(NULL);
